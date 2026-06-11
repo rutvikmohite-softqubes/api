@@ -15,7 +15,9 @@ func main() {
 	// Create/update tables
 	config.DB.AutoMigrate(
 		&models.User{},
+		&models.Dividend{},
 		&models.PasswordReset{},
+		&models.Portfolio{},
 	)
 
 	// Initialize Gin
