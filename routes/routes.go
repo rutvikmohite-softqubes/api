@@ -3,6 +3,7 @@ package routes
 import (
 	"gin-todo-api/controllers"
 	"gin-todo-api/middleware"
+	"strings"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -11,9 +12,13 @@ import (
 func SetupRoutes(r *gin.Engine) {
 
 	r.Use(cors.New(cors.Config{
-		AllowOrigins: []string{
-			"http://localhost:3000",
-			"http://localhost:5173",
+		AllowOriginFunc: func(origin string) bool {
+			if origin == "" {
+				return true
+			}
+			return strings.HasPrefix(origin, "http://localhost") ||
+				strings.HasPrefix(origin, "http://127.0.0.1") ||
+				strings.HasPrefix(origin, "http://192.168.")
 		},
 		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders: []string{"Origin", "Content-Type", "Authorization"},
@@ -41,4 +46,5 @@ func SetupRoutes(r *gin.Engine) {
 	portfolio.POST("/create", controllers.CreatePortfolio)
 	portfolio.PUT("/update/:id", controllers.UpdatePortfolio)
 	portfolio.DELETE("/delete/:id", controllers.DeletePortfolio)
+	portfolio.GET("", controllers.GetPortfolios)
 }
